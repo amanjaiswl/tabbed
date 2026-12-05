@@ -1,14 +1,15 @@
-import type { Change, NightDef, NightResult, RoomState } from '../core/types';
+import type { Change, Guesses, NightDef, NightResult, RoomState } from '../core/types';
 import type { Ctx } from './ctx';
 import { h, svg } from './dom';
 import { COPY, VERB_WORD } from './copy';
 import { ICONS, STAR_SVG } from './icons';
-import { renderGrid } from './grid';
+import { renderGrid, type TileMark } from './grid';
 import { celebrate, countUp, springPop } from './fx';
-import { splitTitle } from './night';
+import { prefersReducedMotion } from './dom';
+import { nightName } from './night';
 
 export interface ResultOpts {
-  night: NightDef; result: NightResult; before: RoomState; after: RoomState;
+  night: NightDef; result: NightResult; guesses: Guesses; before: RoomState; after: RoomState;
   changes: Change[]; missing: string[]; log: string[]; story?: string; hasNext: boolean;
 }
 
@@ -16,8 +17,8 @@ export function showResult(ctx: Ctx, o: ResultOpts): Promise<'next' | 'retry' | 
   return new Promise((resolve) => {
     const R = COPY.result;
     const r = o.result;
-    const t = splitTitle(o.night.title);
-    ctx.setNightLabel(t.eyebrow ?? o.night.title);
+    const t = nightName(o.night);
+    ctx.setNightLabel(t.eyebrow);
 
     // ── Hero: stars, score, stats, action ──────────────────────────────────
     const stars = h('div.stars', { role: 'img', 'aria-label': R.stars(r.stars) },
@@ -51,7 +52,7 @@ export function showResult(ctx: Ctx, o: ResultOpts): Promise<'next' | 'retry' | 
     secondary.append(menu);
 
     const hero = h('div.result-hero', {},
-      h('p.eyebrow', { text: r.perfect ? `${t.eyebrow ?? ''} · ${R.perfect}`.replace(/^ · /, '') : (t.eyebrow ?? t.title) }),
+      h('p.eyebrow', { text: r.perfect ? `${t.eyebrow} · ${R.perfect}` : t.eyebrow }),
       stars,
       score,
       h('h1.result-headline', { text: R.headline(r.stars) }),
@@ -62,6 +63,14 @@ export function showResult(ctx: Ctx, o: ResultOpts): Promise<'next' | 'retry' | 
     // ── Compare: before / after ─────────────────────────────────────────────
     const notes = new Map<number, string>();
     for (const c of o.changes) notes.set(c.slot, c.verbs.map((v) => VERB_WORD[v]).join(' + '));
+    const flagged = new Set(o.guesses?.flaggedSlots ?? []);
+    const marks = new Map<number, TileMark>();
+    for (const c of o.changes) marks.set(c.slot, flagged.has(c.slot) ? 'hit' : 'missed');
+    for (const f of flagged) if (!notes.has(f)) marks.set(f, 'false');
+    const legendItem = (k: TileMark, text: string) =>
+      marks.size && [...marks.values()].includes(k) ? h(`li.legend-item.legend-item--${k}` as 'li', {}, h('span.legend-swatch', { 'aria-hidden': 'true' }), text) : null;
+    const legend = h('ul.legend', {},
+      legendItem('hit', R.legendHit), legendItem('missed', R.legendMissed), legendItem('false', R.legendFalse));
     const gridHost = h('div.compare-grid');
     const seg = h('div.segmented.segmented--sm', { role: 'group', 'aria-label': R.compareLabel });
     const views = { before: o.before, after: o.after } as const;
@@ -75,7 +84,7 @@ export function showResult(ctx: Ctx, o: ResultOpts): Promise<'next' | 'retry' | 
     function paint() {
       for (const [k, b] of btns) b.setAttribute('aria-pressed', String(k === view));
       gridHost.replaceChildren(renderGrid(views[view], {
-        getObject: ctx.deps.getObject, highlights: notes, compact: true,
+        getObject: ctx.deps.getObject, highlights: notes, marks, compact: true,
         label: `${R.compareLabel}: ${R[view]}`,
       }).el);
     }
@@ -91,7 +100,7 @@ export function showResult(ctx: Ctx, o: ResultOpts): Promise<'next' | 'retry' | 
     }));
 
     const body = h('div.result-body', {},
-      h('section.card.compare', {}, h('div.compare-head', {}, h('h2.section-title', { text: R.compareLabel }), seg), gridHost),
+      h('section.card.compare', {}, h('div.compare-head', {}, h('h2.section-title', { text: R.compareLabel }), seg), gridHost, legend),
       h('section.card.log-card', {}, logTitle, log,
         o.story ? h('blockquote.story', {}, h('p', { text: o.story })) : null),
     );
@@ -100,7 +109,12 @@ export function showResult(ctx: Ctx, o: ResultOpts): Promise<'next' | 'retry' | 
 
     // ── Delight ────────────────────────────────────────────────────────────
     ctx.sfx(r.perfect ? 'perfect' : 'success');
-    stars.querySelectorAll('.star').forEach((s, i) => springPop(s, 0.15 + i * 0.16));
+    stars.querySelectorAll('.star').forEach((s, i) => {
+      const delay = 0.15 + i * 0.16;
+      springPop(s, delay);
+      if (i < r.stars && !prefersReducedMotion()) setTimeout(() => ctx.sfx('tap'), delay * 1000);
+    });
+    stats.querySelectorAll('.stat').forEach((s, i) => springPop(s, 0.55 + i * 0.07));
     countUp(scoreNum, r.score);
     if (r.perfect) setTimeout(celebrate, 450);
 

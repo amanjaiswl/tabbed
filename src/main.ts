@@ -136,8 +136,10 @@ async function onVisible(at: number) {
   await resolveNight(at - save.pending.hiddenAt);
 }
 
-async function resolveNight(awayMs: number) {
+async function resolveNight(measuredMs: number) {
   const pending = save.pending!;
+  // Once a night is resolved, its length is fixed: reloads reuse the frozen value.
+  const awayMs = pending.awayMs ?? measuredMs;
   title.stop();
   night = nightFor(pending.nightId);
   const before = pending.before;
@@ -154,6 +156,7 @@ async function resolveNight(awayMs: number) {
   }
 
   phase = 'investigate';
+  pending.awayMs = awayMs;
   room = outcome.after;
   save.room = room;
   persist();
@@ -177,7 +180,8 @@ async function resolveNight(awayMs: number) {
 
   const result = scoreNight(before, outcome, guesses);
   const { changes, missing } = diffRooms(before, outcome.after, outcome.gift);
-  const passed = result.stars >= 1;
+  // The tutorial can't be failed: first-timers always move on to night 1.
+  const passed = result.stars >= 1 || night.id === 0;
 
   save.trust = nextTrust(save.trust, result, pending.fed);
   save.best[night.id] = Math.max(save.best[night.id] ?? 0, result.score);
@@ -194,6 +198,7 @@ async function resolveNight(awayMs: number) {
   const choice = await ui.showResult({
     night,
     result,
+    guesses,
     before,
     after: outcome.after,
     changes,

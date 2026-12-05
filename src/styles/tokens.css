@@ -7,6 +7,7 @@
   --surface: #ffffff;
   --surface-2: #f3f0eb;
   --ink: #1d1b24;
+  --ink-fixed: #1d1b24;  /* always-dark ink for text on fixed bright fills (lime, saffron) */
   --ink-2: #5b5866;      /* secondary text; 6.4:1 on --bg */
   --ink-3: #8a8794;      /* tertiary, non-essential text only */
   --line: #e8e4dd;

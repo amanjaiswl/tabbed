@@ -160,10 +160,10 @@ function planFor(verb: Verb, room: RoomState, touched: Set<number>, rng: Rng): P
   }
 }
 
-function chooseHide(room: RoomState, rng: Rng, giftSlot: number | null): MoteHide {
+function chooseHide(room: RoomState, rng: Rng, giftSlot: number | null, allowEmpty = true): MoteHide {
   const usable = room.slots.filter((s) => s.index !== giftSlot);
   const occ = usable.filter((s) => s.objectId !== null);
-  const empty = usable.filter((s) => s.objectId === null);
+  const empty = allowEmpty ? usable.filter((s) => s.objectId === null) : [];
   const r = rng.next();
   if (r < 0.5 && occ.length) return { kind: 'behind', slot: rng.pick(occ).index };
   if (r < 0.8 && empty.length) return { kind: 'empty', slot: rng.pick(empty).index };
@@ -242,7 +242,8 @@ export function simulateNight(input: NightInput, getObject: GetObject, allObject
       gift = { objectId, slot };
     }
   }
-  const hide = chooseHide(after, hr, gift ? gift.slot : null);
+  // Scripted (tutorial) nights never hide in an empty slot: the player is told to tap the empty spot to flag it.
+  const hide = chooseHide(after, hr, gift ? gift.slot : null, !night.scripted);
 
   return { events, after, hide, gift };
 }

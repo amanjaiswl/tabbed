@@ -5,7 +5,7 @@ import { COPY, SIDE_WORD, formatDuration } from './copy';
 import { ICONS } from './icons';
 import { renderGrid } from './grid';
 import { nudge, shake, springPop } from './fx';
-import { splitTitle } from './night';
+import { nightName } from './night';
 
 type Mode = 'spot' | 'missing' | 'mote';
 const MOTE_TRIES = 3;
@@ -20,7 +20,7 @@ export interface InvestigateOpts {
 export function investigate(ctx: Ctx, o: InvestigateOpts): Promise<Guesses> {
   return new Promise((resolve) => {
     const I = COPY.investigate;
-    ctx.setNightLabel(splitTitle(o.night.title).eyebrow ?? o.night.title);
+    ctx.setNightLabel(nightName(o.night).eyebrow);
 
     const flags = new Set<number>();
     const missing = new Set<string>();
@@ -49,7 +49,7 @@ export function investigate(ctx: Ctx, o: InvestigateOpts): Promise<Guesses> {
     const counters = h('div.stat-chips', { 'aria-live': 'polite' }, flaggedChip, missingChip, moteChip);
 
     const head = h('header.screen-head.inv-head', {},
-      h('p.eyebrow', { text: `${I.away(formatDuration(o.awayMs))} · ${splitTitle(o.night.title).eyebrow ?? ''}`.replace(/ · $/, '') }),
+      h('p.eyebrow', { text: `${I.away(formatDuration(o.awayMs))} · ${nightName(o.night).eyebrow}` }),
       h('h1.screen-title', { text: `${I.did(o.eventCount)}.` }),
       counters,
     );
@@ -82,7 +82,8 @@ export function investigate(ctx: Ctx, o: InvestigateOpts): Promise<Guesses> {
 
     const toolHelp = h('p.tool-help');
     const toolBody = h('div.tool-body');
-    const toolPanel = h('div.tool-panel', { id: 'tool-panel', role: 'tabpanel' }, toolHelp, toolBody);
+    const hintReveal = h('div.hint-reveal', { 'aria-live': 'polite' });
+    const toolPanel = h('div.tool-panel', { id: 'tool-panel', role: 'tabpanel' }, toolHelp, hintReveal, toolBody);
 
     // Missing chips (objects that were on the shelf before; decoys never count)
     const beforeIds = o.before.slots.filter((s) => s.objectId && !s.fake).map((s) => s.objectId!);
@@ -115,25 +116,35 @@ export function investigate(ctx: Ctx, o: InvestigateOpts): Promise<Guesses> {
     const hintBtn = h('button.btn.btn--ghost.btn--sm', { type: 'button' }, svg(ICONS.ear), h('span', { text: I.hint }));
     hintBtn.title = I.hintCost;
     hintBtn.addEventListener('click', () => {
+      if (hintsUsed > 0) return;
       hintsUsed += 1;
       ctx.sfx('open');
       const chips = o.sounds.length
         ? h('div.sound-chips', {}, ...o.sounds.map((s) => h('span.sound-chip', { text: s })))
         : h('p.panel-help', { text: I.noSounds });
-      hintBox.replaceChildren(h('p.hint-title', {}, svg(ICONS.ear), h('span', { text: I.hintUsed })), chips);
-      for (const c of hintBox.querySelectorAll('.sound-chip')) springPop(c, 0.04 * [...hintBox.querySelectorAll('.sound-chip')].indexOf(c));
+      hintReveal.replaceChildren(h('p.hint-title', {}, svg(ICONS.ear), h('span', { text: I.hintUsed })), chips);
+      hintReveal.querySelectorAll('.sound-chip').forEach((c, i) => springPop(c, 0.04 * i));
+      hintBtn.disabled = true;
+      hintBtn.replaceChildren(svg(ICONS.check), h('span', { text: I.hintTaken }));
+      hintCost.remove();
     });
-    hintBox.append(hintBtn, h('span.hint-cost', { text: I.hintCost }));
+    const hintCost = h('span.hint-cost', { text: I.hintCost });
+    hintBox.append(hintBtn, hintCost);
 
     const doneBtn = h('button.btn.btn--primary.btn--block', { type: 'button', text: I.done });
     doneBtn.addEventListener('click', finish);
 
-    const panel = h('aside.panel.inv-panel', {}, segmented, toolPanel, h('div.panel-foot', {}, hintBox, doneBtn));
+    const dock = h('div.inv-dock', {}, segmented, h('div.panel-foot', {}, hintBox, doneBtn));
+    const panel = h('aside.panel.inv-panel', {}, toolPanel, dock);
 
     const screen = h('section.screen.investigate', {}, head,
       h('div.stage', {}, h('div.stage-main', {}, grid.el), panel),
     );
     ctx.mount('investigate', screen);
+
+    // The dock is a fixed bottom bar on phones: publish its height so content and coach-marks clear it.
+    const ro = new ResizeObserver(() => ctx.root.style.setProperty('--dock-h', `${dock.offsetHeight}px`));
+    ro.observe(dock);
 
     // ── Edge zones (Find the Mote) ──────────────────────────────────────────
     const edges = h('div.edges', { 'aria-hidden': 'true' });
@@ -254,6 +265,7 @@ export function investigate(ctx: Ctx, o: InvestigateOpts): Promise<Guesses> {
       if (finished) return;
       finished = true;
       ctx.coach.hide();
+      ro.disconnect();
       edges.remove();
       ctx.root.classList.remove('is-mote-mode');
       ctx.sfx('tap');
@@ -283,10 +295,13 @@ export function investigate(ctx: Ctx, o: InvestigateOpts): Promise<Guesses> {
 
     if (o.tutorial) {
       const goneSlot = o.before.slots.find((s) => s.objectId && !o.after.slots[s.index]?.objectId);
-      const anchor = goneSlot ? grid.tiles[goneSlot.index]! : toolBtns.get('missing')!;
+      const tile = goneSlot ? grid.tiles[goneSlot.index]! : null;
       coachStage = 2;
       requestAnimationFrame(() => {
-        void ctx.coach.show({ anchor, text: COPY.coach.missing, step: 2, total: 4 }).then((a) => {
+        void ctx.coach.show(tile
+          ? { anchor: tile, target: tile, placement: 'side', sideOf: grid.el, text: COPY.coach.missing, step: 2, total: 4 }
+          : { anchor: toolBtns.get('missing')!, text: COPY.coach.missing, step: 2, total: 4 },
+        ).then((a) => {
           if (a === 'ok' && coachStage === 2) showMoteStep();
         });
       });

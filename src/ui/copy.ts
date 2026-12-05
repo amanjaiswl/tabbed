@@ -12,13 +12,15 @@ export const COPY = {
     home: 'Tabbed, back to the start',
   },
 
+  practice: 'Practice night',
+
   mobileNotice: 'Best on desktop. On phones, switch apps and come back.',
 
   landing: {
     steps: [
       { title: 'Switch tabs', body: 'Leave this tab for a little while.' },
       { title: 'It wakes up', body: 'The Mote gets up to mischief.' },
-      { title: 'Come back', body: 'Find what changed. And find it.' },
+      { title: 'Come back', body: 'Spot what changed, then find the Mote.' },
     ],
     start: 'Start',
     continue: (label?: string) => (label ? `Continue · ${label}` : 'Continue'),
@@ -29,7 +31,7 @@ export const COPY = {
 
   night: {
     statusTitle: 'It’s asleep.',
-    statusBody: 'Switch to another tab to let it wake up. Come back whenever (10 s to a few minutes).',
+    statusBody: 'Switch to another tab, then come back after 10 seconds or more. The longer you’re away, the more it does.',
     statusHint: 'Use the tab bar up there',
     feed: 'Leave a crumb',
     fed: 'Crumb left. It might be gentler.',
@@ -48,7 +50,7 @@ export const COPY = {
     flagged: (n: number) => `Flagged ${n}`,
     tools: { spot: 'Spot changes', missing: 'What’s missing?', mote: 'Find the Mote' },
     toolHelp: {
-      spot: 'Tap anything that looks different: moved, turned, recoloured, renamed, bitten, or new.',
+      spot: 'Tap anything that looks different: moved, turned, recoloured, renamed, bitten, new, or now empty.',
       missing: 'Which objects are gone? Pick every one you think it took.',
       mote: 'It’s hiding: behind a tile, in an empty spot, or at the edge of the page.',
     },
@@ -59,7 +61,8 @@ export const COPY = {
     moteLost: 'It slipped away this time.',
     hint: 'Hint',
     hintUsed: 'Sounds from your tab title',
-    hintCost: 'Costs a few points',
+    hintCost: '−50 points',
+    hintTaken: 'Hint used',
     noSounds: 'It was very quiet.',
     done: 'I’m done',
     gift: 'Gift!',
@@ -84,6 +87,10 @@ export const COPY = {
     retry: 'Replay this night',
     menu: 'Menu',
     perfect: 'Perfect night',
+    falseAlarm: 'false alarm',
+    legendHit: 'You spotted it',
+    legendMissed: 'You missed it',
+    legendFalse: 'False alarm',
     headline: (stars: number) =>
       ['It got away with it', 'Not bad, detective', 'Sharp eyes', 'Nothing gets past you'][stars] ?? '',
   },
@@ -95,7 +102,7 @@ export const COPY = {
       'Peek at your tab title: it shows the sounds it makes.',
       'Come back and tap every tile that changed.',
       'Name anything that went missing.',
-      'Find where the Mote is hiding to finish the night.',
+      'Bonus: find where the Mote is hiding (3 tries). Then tap I’m done.',
     ],
     close: 'Got it',
     closeLabel: 'Close',
@@ -106,7 +113,8 @@ export const COPY = {
     skip: 'Skip tutorial',
     step: (i: number, n: number) => `${i} of ${n}`,
     leave: 'Switch to another tab for 10 seconds. Something will wake up.',
-    missing: 'Something’s missing. Tap the empty spot, then open What’s missing?',
+    leaveMobile: 'Switch to another app for 10 seconds. Something will wake up.',
+    missing: 'Something’s missing from the glowing spot. Tap it, then open What’s missing?',
     mote: 'Now find the Mote. It’s hiding somewhere on this page.',
     sounds: 'Those sounds were in your tab title while you were away. Next time, peek!',
   },

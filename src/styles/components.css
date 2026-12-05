@@ -117,7 +117,7 @@
 }
 
 .icon-btn[aria-pressed='false'] {
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 /* ── Cards & panels ─────────────────────────────────────────────────────── */
@@ -456,7 +456,6 @@
 .night-stage .status { grid-area: status; }
 .night-stage .panel-extras { grid-area: extras; }
 
-.is-tutorial .status-arrow { visibility: hidden; }
 
 .stage-main {
   display: flex;
@@ -467,7 +466,7 @@
 
 .stage-caption {
   font-size: var(--fs-sm);
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 /* ── Grid & tiles ───────────────────────────────────────────────────────── */
@@ -570,21 +569,20 @@ button.tile:active {
 }
 
 .tile--empty {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--line);
-  background-image: none;
-  outline-color: var(--focus);
-}
-
-.tile--empty:not(:focus-visible) {
-  outline: 2px dashed var(--line);
-  outline-offset: -2px;
-  box-shadow: none;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 button.tile--empty:hover {
   background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.grid--compact .tile--empty {
+  background: transparent;
   box-shadow: none;
+  outline: 2px dashed var(--line);
+  outline-offset: -2px;
 }
 
 /* Flagged: coral ring + pin badge */
@@ -618,12 +616,6 @@ button.tile--empty:hover {
   box-shadow: 0 0 0 3px var(--coral);
 }
 
-.tile--empty.is-flagged:not(:focus-visible) {
-  outline-color: var(--coral);
-  outline-style: solid;
-  outline-width: 3px;
-  outline-offset: 0;
-}
 
 .tile.is-flagged .tile-pin {
   opacity: 1;
@@ -650,7 +642,7 @@ button.tile--empty:hover {
   padding: 2px var(--s-2) 2px 6px;
   border-radius: var(--r-pill);
   background: var(--saffron);
-  color: var(--ink);
+  color: var(--ink-fixed);
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
   box-shadow: var(--shadow-1);
@@ -668,9 +660,78 @@ button.tile--empty:hover {
   box-shadow: 0 0 0 3px var(--coral);
 }
 
-.tile--empty.is-changed {
-  outline-color: var(--coral);
-  outline-style: solid;
+.grid--compact .tile--empty:is(.is-changed, .is-hit, .is-missed) {
+  outline: none;
+}
+
+/* Result marks: a surface-coloured gap keeps every ring visible, even on coral tiles. */
+.tile.is-hit {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--mint-deep);
+}
+
+.tile.is-missed {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--coral-deep);
+}
+
+.tile.is-false {
+  box-shadow: none;
+  outline: 2px dashed var(--coral-deep);
+  outline-offset: 2px;
+}
+
+.tile-mark {
+  position: absolute;
+  top: calc(var(--s-2) * -1);
+  right: calc(var(--s-2) * -1);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-pill);
+  background: var(--mint-deep);
+  color: var(--on-primary);
+  box-shadow: 0 0 0 2px var(--surface);
+  z-index: 2;
+}
+
+.tile-mark .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.is-hit .tile-note {
+  background: var(--mint-deep);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.legend-item--hit .legend-swatch { box-shadow: inset 0 0 0 3px var(--mint-deep); }
+.legend-item--missed .legend-swatch { box-shadow: inset 0 0 0 3px var(--coral-deep); }
+.legend-item--false .legend-swatch { outline: 2px dashed var(--coral-deep); outline-offset: -2px; }
+
+/* Tutorial: the tile a coach-mark talks about */
+.tile.is-coach-target {
+  box-shadow: 0 0 0 3px var(--mote), 0 0 0 8px color-mix(in srgb, var(--mote) 30%, transparent);
+  z-index: 3;
 }
 
 .tile-note {
@@ -681,8 +742,8 @@ button.tile--empty:hover {
   max-width: calc(100% + var(--s-3));
   padding: 2px var(--s-2);
   border-radius: var(--r-pill);
-  background: var(--coral);
-  color: var(--surface);
+  background: var(--coral-deep);
+  color: var(--on-primary);
   font-size: var(--fs-xs);
   line-height: 1.4;
   font-weight: var(--fw-bold);
@@ -719,6 +780,12 @@ button.tile--empty:hover {
   opacity: 0.85;
   box-shadow: 0 -5px 0 -1px var(--mote), 0 5px 0 -2px var(--mote);
   z-index: -1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mote-reveal {
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--mote) 55%, transparent));
+  }
 }
 
 .tile.has-mote {
@@ -834,7 +901,7 @@ button.tile--empty:hover {
   font-weight: var(--fw-semibold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .trust-dots {
@@ -933,9 +1000,27 @@ button.tile--empty:hover {
 #tool-mote[aria-selected='true'] .icon { color: var(--mote-deep); }
 
 .segmented--sm .segmented-btn {
-  min-height: 36px;
+  min-height: var(--tap);
   padding: 0 var(--s-4);
   font-size: var(--fs-sm);
+}
+
+.inv-dock {
+  display: contents;
+}
+
+.inv-dock > .segmented { order: 0; }
+.inv-panel > .tool-panel { order: 1; }
+.inv-dock > .panel-foot { order: 2; }
+
+.hint-reveal:empty {
+  display: none;
+}
+
+.hint-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
 }
 
 .inv-panel {
@@ -1114,7 +1199,7 @@ button.tile--empty:hover {
 
 .hint-cost {
   font-size: var(--fs-xs);
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .hint-title {
@@ -1161,15 +1246,12 @@ button.tile--empty:hover {
   position: absolute;
   display: none;
   pointer-events: auto;
-  --edge-tint: color-mix(in srgb, var(--mote) 34%, transparent);
-  transition: opacity var(--dur-fast) var(--ease-out);
-  opacity: 0.7;
+  --edge-tint: color-mix(in srgb, var(--mote) 22%, transparent);
 }
 
 .edge:hover,
 .edge:focus-visible {
-  opacity: 1;
-  --edge-tint: color-mix(in srgb, var(--mote) 60%, transparent);
+  --edge-tint: color-mix(in srgb, var(--mote) 45%, transparent);
 }
 
 .edge--top    { background: linear-gradient(to bottom, var(--edge-tint), transparent); }
@@ -1185,13 +1267,30 @@ button.tile--empty:hover {
   display: block;
 }
 
-.edge--top    { top: 0; left: 0; right: 0; height: var(--s-4); }
-.edge--bottom { bottom: 0; left: 0; right: 0; height: var(--s-4); }
-.edge--left   { top: var(--s-4); bottom: var(--s-4); left: 0; width: var(--s-4); }
-.edge--right  { top: var(--s-4); bottom: var(--s-4); right: 0; width: var(--s-4); }
+.edge--top    { top: 0; left: 0; right: 0; height: var(--tap); }
+.edge--bottom { bottom: 0; left: 0; right: 0; height: var(--tap); }
+.edge--left   { top: var(--tap); bottom: var(--tap); left: 0; width: var(--tap); }
+.edge--right  { top: var(--tap); bottom: var(--tap); right: 0; width: var(--tap); }
 
-.edge.has-mote {
-  opacity: 1;
+/* In mote mode the page content sits above the edge zones, so zones never steal taps from tiles or buttons. */
+.app.is-mote-mode .app-header {
+  position: relative;
+  z-index: 21;
+  pointer-events: none;
+}
+
+.app.is-mote-mode .app-header button {
+  pointer-events: auto;
+}
+
+.app.is-mote-mode .stage {
+  position: relative;
+  z-index: 21;
+  pointer-events: none;
+}
+
+.app.is-mote-mode .stage > * {
+  pointer-events: auto;
 }
 
 .edge--top .mote-reveal    { left: 50%; top: 0; translate: -50% 0; }
@@ -1270,7 +1369,7 @@ button.tile--empty:hover {
 
 .score-of {
   font-size: var(--fs-lg);
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .result-headline {
@@ -1486,31 +1585,14 @@ button.tile--empty:hover {
 }
 
 .coach-ok {
-  min-height: 36px;
-  min-width: var(--tap);
-  padding: 0 var(--s-4);
+  min-height: var(--tap);
+  min-width: var(--s-8);
+  padding: 0 var(--s-5);
   border-radius: var(--r-pill);
   background: var(--mote);
-  color: var(--ink);
+  color: var(--ink-fixed);
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
-}
-
-@media (prefers-color-scheme: dark) {
-  .coach-ok {
-    color: var(--bg);
-  }
-}
-
-.coach-ok::after {
-  /* extends the hit target to 44px without making the pill bigger */
-  content: '';
-  position: absolute;
-  inset: -4px;
-}
-
-.coach-ok {
-  position: relative;
 }
 
 .coach-arrow {
@@ -1527,9 +1609,29 @@ button.tile--empty:hover {
 .coach--below .coach-arrow { top: -6px; }
 .coach--above .coach-arrow { bottom: -6px; }
 
+.coach--side .coach-arrow {
+  left: -6px;
+  top: var(--arrow-y, 50%);
+  translate: 0 -50%;
+}
+
+.coach--dock {
+  position: fixed;
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: calc(var(--dock-h, 0px) + var(--s-4));
+  width: auto;
+  max-width: none;
+}
+
+.coach--dock .coach-arrow {
+  display: none;
+}
+
 .coach--tabbar {
   position: fixed;
-  top: calc(var(--s-9) + var(--s-2));
+  top: calc(var(--s-8) + var(--s-3));
+  padding: var(--s-3) var(--s-4);
   right: max(var(--s-5), calc((100vw - var(--content-max)) / 2 + var(--s-5)));
   width: 320px;
 }
@@ -1686,7 +1788,7 @@ button.tile--empty:hover {
   font-family: var(--font-display);
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  color: var(--ink-3);
+  color: var(--ink-2);
   width: 1ch;
 }
 
@@ -1750,11 +1852,13 @@ button.tile--empty:hover {
 
   .step .ill {
     flex: none;
-    width: 112px;
+    width: 136px;
     height: 80px;
   }
 
-  .step .ill--tabs .ill-tabbar { zoom: 0.62; }
+  .step .ill--tabs .ill-tabbar { padding: 0 var(--s-2); }
+  .step .ill-tab { padding: 6px var(--s-2); }
+  .step .ill-tab.is-active .ill-tab-text { display: none; }
   .step .ill-mote { width: 48px; height: 48px; }
   .step .ill-sound { display: none; }
   .step .ill-cursor { display: none; }
@@ -1880,5 +1984,81 @@ button.tile--empty:hover {
     right: var(--s-4);
     width: auto;
     max-width: none;
+  }
+}
+
+/* ── Phones: investigate dock + thumb-friendly Find-the-Mote ─────────────── */
+@media (max-width: 719px) {
+  .inv-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3) calc(var(--s-3) + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    box-shadow: var(--shadow-2);
+    transition: bottom var(--dur-base) var(--ease-out);
+  }
+
+  .inv-dock .segmented-btn {
+    min-height: 52px;
+  }
+
+  .inv-dock .panel-foot {
+    flex-direction: row;
+    align-items: center;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .inv-dock .hint {
+    flex: none;
+    padding: 0;
+  }
+
+  .inv-dock .hint-cost {
+    display: none;
+  }
+
+  .inv-dock .panel-foot .btn--primary {
+    flex: 1;
+    width: auto;
+  }
+
+  .inv-panel .tool-panel {
+    min-height: 0;
+    padding: var(--s-2);
+  }
+
+  .app[data-screen='investigate'] .app-main {
+    padding-bottom: calc(var(--dock-h, 160px) + var(--s-5));
+  }
+
+  /* Find the Mote: lift the dock above the bottom edge zone, keep content clear of it */
+  .app.is-mote-mode .inv-dock {
+    bottom: var(--tap);
+    border-radius: var(--r-lg);
+    margin: 0 var(--s-2);
+  }
+
+  .app.is-mote-mode[data-screen='investigate'] .app-main {
+    padding-bottom: calc(var(--dock-h, 160px) + var(--tap) + var(--s-5));
+  }
+
+  /* away from the OS edge-swipe gesture areas */
+  .edge--left  { left: var(--s-2); }
+  .edge--right { right: var(--s-2); }
+
+  .coach--tabbar {
+    top: var(--s-8);
+  }
+
+  .coach-tabarrow {
+    top: calc(var(--s-7) * -1);
   }
 }

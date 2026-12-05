@@ -98,7 +98,7 @@ interface UI {
     sounds: string[];                         // the night's title clues, revealed as a hint (costs a hint)
   }): Promise<Guesses>;
   showResult(o: {
-    night: NightDef; result: NightResult; before: RoomState; after: RoomState;
+    night: NightDef; result: NightResult; guesses: Guesses; before: RoomState; after: RoomState;
     changes: Change[]; missing: string[]; log: string[];   // describeEvent lines
     story?: string; hasNext: boolean;
   }): Promise<'next' | 'retry' | 'menu'>;

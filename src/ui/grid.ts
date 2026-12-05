@@ -4,12 +4,15 @@ import { h, svg } from './dom';
 import { ICONS } from './icons';
 import { COPY } from './copy';
 
+export type TileMark = 'hit' | 'missed' | 'false';
+
 export interface GridOptions {
   getObject: (id: string) => ObjectDef;
-  interactive?: boolean;                  // tiles become <button>s
+  interactive?: boolean;                  // tiles become <button>s (roving tabindex, arrow keys)
   pressable?: boolean;                    // tiles expose aria-pressed (flag mode)
   giftSlot?: number | null;
   highlights?: Map<number, string>;       // slot → short note (result screen)
+  marks?: Map<number, TileMark>;          // slot → how the player did on it (result screen)
   clueSlot?: { slot: number; kind: 'behind' | 'empty' } | null; // faint Mote clue
   onTap?: (slot: Slot, el: HTMLElement) => void;
   label?: string;
@@ -45,11 +48,15 @@ export function renderGrid(room: RoomState, o: GridOptions): GridHandle {
     const where = `row ${row}, column ${col}`;
     const isEmpty = slot.objectId === null;
     const tag = o.interactive ? 'button' : 'div';
+    const mark = o.marks?.get(slot.index);
+    const markWord = mark === 'hit' ? COPY.result.legendHit : mark === 'missed' ? COPY.result.legendMissed : mark === 'false' ? COPY.result.legendFalse : '';
+    const base = isEmpty ? `Empty spot, ${where}` : `${slot.label ?? ''}, ${where}`;
     const tile = h(`${tag}.tile` as 'div', {
       type: o.interactive ? 'button' : null,
       'data-slot': slot.index,
-      'aria-label': isEmpty ? `Empty spot, ${where}` : `${slot.label ?? ''}, ${where}`,
+      'aria-label': markWord ? `${base}. ${markWord}` : base,
       role: o.interactive ? null : 'img',
+      tabindex: o.interactive ? (slot.index === 0 ? '0' : '-1') : null,
     });
     if (isEmpty) {
       tile.classList.add('tile--empty');
@@ -71,9 +78,14 @@ export function renderGrid(room: RoomState, o: GridOptions): GridHandle {
       tile.append(h('span.tile-gift', {}, svg(ICONS.gift), COPY.investigate.gift));
     }
 
-    const note = o.highlights?.get(slot.index);
+    let note = o.highlights?.get(slot.index);
+    if (mark) {
+      tile.classList.add(`is-${mark}`);
+      if (mark === 'false') note = COPY.result.falseAlarm;
+      if (mark === 'hit') tile.append(h('span.tile-mark', { 'aria-hidden': 'true' }, svg(ICONS.check)));
+    }
     if (note !== undefined) {
-      tile.classList.add('is-changed');
+      if (!mark) tile.classList.add('is-changed');
       tile.append(h('span.tile-note', { text: note }));
     }
 
@@ -83,11 +95,39 @@ export function renderGrid(room: RoomState, o: GridOptions): GridHandle {
 
     if (o.interactive) {
       tile.append(h('span.tile-pin', { 'aria-hidden': 'true' }, svg(ICONS.pin)));
-      tile.addEventListener('click', () => o.onTap?.(slot, tile));
+      tile.addEventListener('click', () => {
+        focusTile(slot.index, false);
+        o.onTap?.(slot, tile);
+      });
     }
     grid.append(tile);
     return tile as HTMLElement;
   });
+
+  // Roving tabindex: one tile in the tab order; arrow keys / Home / End move between tiles.
+  function focusTile(i: number, move = true) {
+    tiles.forEach((t, j) => (t.tabIndex = j === i ? 0 : -1));
+    if (move) tiles[i]?.focus();
+  }
+  if (o.interactive) {
+    grid.addEventListener('keydown', (e) => {
+      const i = tiles.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return;
+      const c = room.cols;
+      const n = tiles.length;
+      const next =
+        e.key === 'ArrowRight' ? Math.min(n - 1, i + 1)
+        : e.key === 'ArrowLeft' ? Math.max(0, i - 1)
+        : e.key === 'ArrowDown' ? (i + c < n ? i + c : i)
+        : e.key === 'ArrowUp' ? (i - c >= 0 ? i - c : i)
+        : e.key === 'Home' ? 0
+        : e.key === 'End' ? n - 1
+        : -1;
+      if (next < 0) return;
+      e.preventDefault();
+      focusTile(next);
+    });
+  }
 
   const handle: GridHandle = {
     el: grid,

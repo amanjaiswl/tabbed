@@ -210,8 +210,8 @@ button:disabled {
     margin: 0 var(--s-4);
     padding: var(--s-2) var(--s-3);
     border-radius: var(--r-sm);
-    background: var(--saffron-tile);
-    color: var(--saffron-deep);
+    background: var(--surface-2);
+    color: var(--ink-2);
     font-size: var(--fs-xs);
     font-weight: var(--fw-medium);
   }

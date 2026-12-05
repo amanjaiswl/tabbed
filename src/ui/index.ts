@@ -101,6 +101,7 @@ export function createUI(root: HTMLElement, deps: UIDeps): UI {
       coach.hide();
       overlay.querySelectorAll('.edges').forEach((e) => e.remove());
       root.classList.remove('is-mote-mode');
+      root.style.removeProperty('--dock-h');
       root.dataset.screen = screen;
       main.replaceChildren(content);
       window.scrollTo({ top: 0 });

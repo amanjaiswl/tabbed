@@ -113,14 +113,14 @@ const night: NightDef = {
 };
 const hide: MoteHide = { kind: 'behind', slot: 6 };
 
-// Tutorial (3×3, 4 objects, one theft)
-const tBefore = room(3, 3, { 0: ids[0]!, 2: ids[1]!, 4: ids[2]!, 7: ids[3]! });
+// Tutorial (2×2, 4 objects, one theft)
+const tBefore = room(2, 2, { 0: ids[0]!, 1: ids[1]!, 2: ids[2]!, 3: ids[3]! });
 const tAfter: RoomState = structuredClone(tBefore);
-tAfter.slots[2] = slot(2, null);
+tAfter.slots[1] = slot(1, null);
 tAfter.stash.push(ids[1]!);
 const tNight: NightDef = {
   id: 0, title: 'Night 0 · Something Small', intro: 'A quiet shelf. Four little treasures. Look closely, then look away.',
-  cols: 3, rows: 3, objectIds: [ids[0]!, ids[1]!, ids[2]!, ids[3]!], verbs: ['steal'],
+  cols: 2, rows: 2, objectIds: [ids[0]!, ids[1]!, ids[2]!, ids[3]!], verbs: ['steal'],
   maxEvents: 1, eventEveryMs: 3000, minAwayMs: 5000, scripted: [{ verb: 'steal' }],
   story: 'Something small has moved into your tab. It seems to like shiny things.',
 };
@@ -163,7 +163,9 @@ async function run() {
       break;
     }
     case 'result': {
-      const r = await ui.showResult({ night, result: result(q.get('perfect') === '1'), before, after, changes, missing: [ids[4]!], log, story: night.story, hasNext: q.get('last') !== '1' });
+      const perfect = q.get('perfect') === '1';
+      const guesses = { flaggedSlots: perfect ? changes.map((c) => c.slot) : [0, 2, 3, 5, 7, 9, 13], missing: [ids[4]!], moteFound: true, hintsUsed: 0 };
+      const r = await ui.showResult({ night, result: result(perfect), guesses, before, after, changes, missing: [ids[4]!], log, story: night.story, hasNext: q.get('last') !== '1' });
       console.info('[result]', r);
       break;
     }
@@ -171,10 +173,10 @@ async function run() {
       const step = q.get('step') ?? '1';
       if (step === '1') ui.showNight({ night: tNight, room: tBefore, tutorial: true, canFeed: false, onFeed: () => {}, trust: 0.2 });
       else if (step === '2' || step === '3') {
-        void ui.investigate({ night: tNight, before: tBefore, after: tAfter, hide: { kind: 'empty', slot: 5 }, gift: null, awayMs: 11_000, tutorial: true, eventCount: 1, sounds: ['*snatch*'] });
+        void ui.investigate({ night: tNight, before: tBefore, after: tAfter, hide: { kind: 'edge', side: 'right' }, gift: null, awayMs: 11_000, tutorial: true, eventCount: 1, sounds: ['*snatch*'] });
         if (step === '3') setTimeout(() => click('.coach-ok'), 300);
       } else {
-        void ui.showResult({ night: tNight, result: { correctFlags: 1, falseFlags: 0, missedFlags: 0, missingCorrect: 1, missingWrong: 0, missingTotal: 1, moteFound: true, score: 1000, stars: 3, perfect: true }, before: tBefore, after: tAfter, changes: [{ slot: 2, verbs: ['steal'] }], missing: [ids[1]!], log: [`*snatch* Stole the ${name(1)}`], story: tNight.story, hasNext: true });
+        void ui.showResult({ night: tNight, guesses: { flaggedSlots: [1], missing: [ids[1]!], moteFound: true, hintsUsed: 0 }, result: { correctFlags: 1, falseFlags: 0, missedFlags: 0, missingCorrect: 1, missingWrong: 0, missingTotal: 1, moteFound: true, score: 1000, stars: 3, perfect: true }, before: tBefore, after: tAfter, changes: [{ slot: 1, verbs: ['steal'] }], missing: [ids[1]!], log: [`*snatch* Stole the ${name(1)}`], story: tNight.story, hasNext: true });
       }
       break;
     }

@@ -139,6 +139,7 @@ export interface SaveData {
     nightId: number;
     fed: boolean;
     before: RoomState;
+    awayMs?: number;         // frozen on return, so a reload mid-investigation can't change (or re-roll) the night
   } | null;
 }
 

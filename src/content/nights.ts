@@ -1,8 +1,8 @@
 // The nights (levels). Night 0 is the tutorial; each later night teaches one new verb.
 // The story lines, read in order, tell why the Mote collects things.
 import { createRng } from '../core/rng';
-import type { NightDef, Verb } from '../core/types';
-import { ALL_OBJECT_IDS } from './objects';
+import { FAMILIES, type NightDef, type Verb } from '../core/types';
+import { OBJECTS } from './objects';
 
 const AWAY_MS = 8000;
 
@@ -12,16 +12,16 @@ export const NIGHTS: NightDef[] = [
   {
     id: 0,
     title: 'Night 0 · Something Stirs',
-    intro: 'The cabinet is quiet. Something in your tab is fast asleep.',
-    cols: 3,
-    rows: 3,
-    objectIds: ['teacup', 'key', 'candle', 'shell'],
+    intro: 'Four curiosities, one small shelf. Something in your tab is fast asleep.',
+    cols: 2,
+    rows: 2,
+    objectIds: ['teacup', 'key', 'lantern', 'blossom'],
     verbs: ['steal'],
     maxEvents: 1,
     eventEveryMs: 3000,
     minAwayMs: 5000,
     scripted: [{ verb: 'steal' }],
-    tip: 'Switch to another tab for a little while, then come back and see what changed.',
+    tip: 'Remember these four. Switch to another tab for a little while, then come back.',
     story: 'Something small has moved in. It took one thing, very gently, as if asking permission.',
   },
   {
@@ -30,7 +30,7 @@ export const NIGHTS: NightDef[] = [
     intro: 'It is braver now. Take a good look before you go.',
     cols: 3,
     rows: 3,
-    objectIds: ['teacup', 'key', 'candle', 'shell', 'compass'],
+    objectIds: ['teacup', 'key', 'lantern', 'blossom', 'gem'],
     verbs: ['move', 'steal'],
     maxEvents: 2,
     eventEveryMs: 8000,
@@ -144,10 +144,27 @@ const ENDLESS_STORIES = [
   'Tonight it only borrowed things. It always gives them back, eventually.',
 ];
 
+/**
+ * Pick `count` distinct objects spread evenly over the colour families: shuffle each family
+ * and the family order, then take one from each family in turn (round-robin).
+ */
+function balancedPick(rng: ReturnType<typeof createRng>, count: number): string[] {
+  const pools = rng
+    .shuffle(FAMILIES)
+    .map((f) => rng.shuffle(OBJECTS.filter((o) => o.family === f).map((o) => o.id)));
+  const out: string[] = [];
+  for (let round = 0; out.length < count && pools.some((p) => round < p.length); round++) {
+    for (const pool of pools) {
+      if (out.length < count && round < pool.length) out.push(pool[round]);
+    }
+  }
+  return rng.shuffle(out);
+}
+
 /** A generated night for n >= 8: 4x4, 12 objects, every verb. Deterministic per n. */
 export function endlessNight(n: number): NightDef {
   const rng = createRng(Math.imul(n, 2654435761) ^ 0x7ab1ed);
-  const objectIds = rng.shuffle(ALL_OBJECT_IDS).slice(0, 12);
+  const objectIds = balancedPick(rng, 12);
   const k = Math.max(0, n - 8);
   return {
     id: n,
