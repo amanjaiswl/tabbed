@@ -1,0 +1,114 @@
+/* Tabbed design tokens: the single source of truth for colour, type, spacing and motion.
+   Rule: components use var(--…) only. No raw hex values outside this file. */
+
+:root {
+  /* Surfaces & ink (light) */
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --surface-2: #f3f0eb;
+  --ink: #1d1b24;
+  --ink-2: #5b5866;      /* secondary text; 6.4:1 on --bg */
+  --ink-3: #8a8794;      /* tertiary, non-essential text only */
+  --line: #e8e4dd;
+
+  /* Accent families: one saturated colour + a pastel tile + a readable "deep" variant for text */
+  --coral: #ff6b5e;   --coral-tile: #ffe6e2;   --coral-deep: #c2372b;
+  --saffron: #ffb627; --saffron-tile: #fff1d1; --saffron-deep: #9a6200;
+  --mint: #2ec4b6;    --mint-tile: #d9f5f2;    --mint-deep: #11796f;
+  --iris: #6c63ff;    --iris-tile: #e6e4ff;    --iris-deep: #4a40e0;
+  --pink: #ff7eb6;    --pink-tile: #ffe3ef;    --pink-deep: #c2296c;
+
+  /* The Mote: always this colour, so the creature is instantly recognisable */
+  --mote: #c6f432;
+  --mote-deep: #5d7a00;
+
+  /* Semantic */
+  --primary: var(--ink);
+  --on-primary: #ffffff;
+  --success: var(--mint-deep);
+  --danger: var(--coral-deep);
+  --focus: var(--iris);
+
+  /* Type */
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --fs-xs: 0.75rem;   /* 12 */
+  --fs-sm: 0.875rem;  /* 14 */
+  --fs-md: 1rem;      /* 16 */
+  --fs-lg: 1.25rem;   /* 20 */
+  --fs-xl: 1.75rem;   /* 28 */
+  --fs-2xl: 2.5rem;   /* 40 */
+  --fs-3xl: 3.5rem;   /* 56 */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-tight: 1.1;
+  --lh-body: 1.5;
+
+  /* Spacing: 8-pt grid (4 allowed for hairline adjustments) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* Shape & depth */
+  --r-sm: 8px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(29 27 36 / 0.06), 0 2px 8px rgb(29 27 36 / 0.06);
+  --shadow-2: 0 8px 32px rgb(29 27 36 / 0.12);
+
+  /* Hit targets (Fitts's law) */
+  --tap: 44px;
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 400ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layout */
+  --content-max: 960px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14131a;
+    --surface: #1e1d26;
+    --surface-2: #272631;
+    --ink: #f4f2f7;
+    --ink-2: #b4b1bf;
+    --ink-3: #85828f;
+    --line: #2f2e3a;
+
+    --coral-tile: #3a2226;   --coral-deep: #ff8e84;
+    --saffron-tile: #3a3020; --saffron-deep: #ffc95c;
+    --mint-tile: #1a3533;    --mint-deep: #5fe0d3;
+    --iris-tile: #26244a;    --iris-deep: #a59fff;
+    --pink-tile: #3a2230;    --pink-deep: #ffa6cc;
+    --mote-deep: #c6f432;
+
+    --primary: #f4f2f7;
+    --on-primary: #14131a;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 8px 32px rgb(0 0 0 / 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
