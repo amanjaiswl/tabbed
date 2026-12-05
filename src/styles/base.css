@@ -1,0 +1,223 @@
+/* Tabbed base: reset, page, typography, focus, app shell. Tokens only (see tokens.css). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p, ol, ul, figure, blockquote {
+  margin: 0;
+}
+
+ol, ul {
+  padding: 0;
+  list-style: none;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--mote);
+  color: var(--ink);
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* ── Type roles ─────────────────────────────────────────────────────────── */
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.eyebrow {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.section-title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+}
+
+/* ── App shell ──────────────────────────────────────────────────────────── */
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  width: 100%;
+}
+
+.app-header-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-3) var(--s-5);
+  min-height: var(--s-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.header-brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-width: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.wordmark--sm {
+  font-size: var(--fs-lg);
+}
+
+.header-night {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-night::before {
+  content: '';
+  display: inline-block;
+  width: var(--s-1);
+  height: var(--s-1);
+  margin: 0 var(--s-3) 0 0;
+  border-radius: var(--r-pill);
+  background: var(--ink-3);
+  vertical-align: middle;
+}
+
+/* The landing hero carries the big wordmark, so the header stays quiet there. */
+.app[data-screen='landing'] .header-brand {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--s-1);
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-5) var(--s-9);
+}
+
+.screen {
+  animation: screen-in var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s-2));
+  }
+}
+
+.mobile-notice {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .app-header-inner {
+    padding: var(--s-2) var(--s-4);
+  }
+
+  .app-main {
+    padding: var(--s-4) var(--s-4) var(--s-8);
+  }
+
+  .app[data-screen='landing'] .mobile-notice,
+  .app[data-screen='night'] .mobile-notice {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0 var(--s-4);
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+    background: var(--saffron-tile);
+    color: var(--saffron-deep);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+  }
+
+  .mobile-notice .icon {
+    width: 16px;
+    height: 16px;
+  }
+}
