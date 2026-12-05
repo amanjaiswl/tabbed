@@ -86,7 +86,8 @@ function startNight(reuseRoom = false) {
   persist();
 
   const tipKey = `night-${night.id}`;
-  const tip = night.tip && !save.seenTips.includes(tipKey) ? night.tip : undefined;
+  // The tutorial teaches through coach-marks instead of a tip.
+  const tip = night.id > 0 && night.tip && !save.seenTips.includes(tipKey) ? night.tip : undefined;
   if (tip) {
     save.seenTips.push(tipKey);
     persist();
