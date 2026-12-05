@@ -61,10 +61,6 @@ Works best on desktop, where you can watch the tab title while you're away. On p
 
 Vite + TypeScript (no framework). Microsoft Fluent Emoji for the objects, ZzFX for the sounds, Motion and canvas-confetti for the animations, and the Inter and Fraunces fonts. Full credits are in [`CREDITS.md`](CREDITS.md). The code layout and module contracts are in [`CONTRACTS.md`](CONTRACTS.md).
 
-## Deploy
-
-It's a static site, so it deploys to Vercel as is: import the repo, and Vercel detects Vite. Or run `npx vercel --prod`.
-
 ---
 
 Made by [Aman Jaiswal](https://github.com/amanjaiswl).
