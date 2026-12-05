@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tabbed</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; padding: var(--s-5); background: var(--bg); color: var(--ink); font-family: var(--font-ui); }
+      h1 { margin: 0 0 var(--s-2); font-size: var(--fs-xl); }
+      p { margin: 0 0 var(--s-4); color: var(--ink-2); font-size: var(--fs-sm); }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+      .zoom { image-rendering: pixelated; outline: 1px dashed var(--line); }
+      .card { background: var(--surface); border-radius: 12px; padding: var(--s-3); }
+      .card h2 { margin: 0 0 var(--s-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+      .row { display: flex; align-items: flex-end; gap: var(--s-3); }
+      .frames { display: flex; gap: var(--s-2); }
+      .tabs { display: flex; flex-direction: column; gap: var(--s-1); }
+      .tab { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; font-size: var(--fs-xs); background: var(--surface-2); }
+      .tab.dark { background: var(--ink); color: var(--on-primary); }
+      .controls { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-4) 0; }
+      button { min-height: 44px; padding: 0 var(--s-4); border-radius: 8px; border: 0; background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; }
+      button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      #log { font-family: monospace; font-size: var(--fs-xs); color: var(--ink-2); }
+    </style>
+  </head>
+  <body>
+    <h1>Tab channel harness</h1>
+    <p>Every pose, frames 0 and 1, at 128 / 32 / 16 px (then the 16 px bitmap magnified 4x), plus fake tabs (light and dark). Buttons drive the real favicon and title.</p>
+    <div class="controls" id="controls"></div>
+    <div id="log"></div>
+    <div class="grid" id="grid"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
